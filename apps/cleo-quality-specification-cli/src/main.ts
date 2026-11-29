@@ -3,7 +3,6 @@ import "dotenv/config";
 import fs from "fs";
 import { Command } from "commander";
 import type { TestSpecification } from "@cleo-quality-specification/test-specification";
-
 import {
   parseManualQaTicket,
   generateFeature,
@@ -14,8 +13,11 @@ import {
   writeCypress,
   writeSpecification,
   validateManualQaTicket,
+  validateSpecification,
   JiraClient,
   parseJiraIssue,
+  generateAssertionTraceability,
+  writeTraceability,
 } from "@cleo-quality-specification/core";
 
 const program = new Command();
@@ -27,6 +29,22 @@ async function generateArtifacts(
   specification: TestSpecification,
   includeWorkbook = false,
 ) {
+  const validation = validateSpecification(specification);
+
+  if (validation.warnings.length > 0) {
+    console.log("\nWarnings:");
+
+    validation.warnings.forEach((warning) => console.log(`⚠ ${warning}`));
+  }
+
+  if (!validation.valid) {
+    console.log("\nSpecification validation failed:\n");
+
+    validation.errors.forEach((error) => console.log(`❌ ${error}`));
+
+    process.exit(1);
+  }
+
   const outputDir = "output";
 
   writeFeature(
@@ -46,6 +64,18 @@ async function generateArtifacts(
     `${specification.jiraKey}.specification.json`,
     specification,
   );
+
+  const traceability = generateAssertionTraceability(specification);
+
+  writeTraceability(
+    outputDir,
+    `${specification.jiraKey}-assertion-traceability.json`,
+    traceability,
+  );
+
+  console.log(`📊 Scenarios: ${specification.scenarios.length}`);
+
+  console.log(`📊 Assertions: ${traceability.length}`);
 
   if (includeWorkbook) {
     const workbook = await generateWorkbook(specification);
@@ -149,6 +179,17 @@ program
     const issue = await client.getIssue(issueKey);
 
     const specification = parseJiraIssue(issue);
+
+    await generateArtifacts(specification, true);
+  });
+
+program
+  .command("generate-from-spec")
+  .argument("<file>", "Specification JSON")
+  .action(async (filePath) => {
+    const raw = fs.readFileSync(filePath, "utf8");
+
+    const specification = JSON.parse(raw) as TestSpecification;
 
     await generateArtifacts(specification, true);
   });

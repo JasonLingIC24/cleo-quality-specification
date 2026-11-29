@@ -7,6 +7,8 @@ export interface TestSpecification {
 
   metadata: SpecificationMetadata;
 
+  tags?: string[];
+
   jiraKey: string;
 
   parentStoryKey?: string;
