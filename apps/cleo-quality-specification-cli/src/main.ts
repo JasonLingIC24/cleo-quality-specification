@@ -18,6 +18,17 @@ import {
   parseJiraIssue,
   generateAssertionTraceability,
   writeTraceability,
+  CypressInventoryService,
+  writeCypressInventory,
+  validateCypressInventory,
+  validateCypressStandards,
+  generateCypressCoverage,
+  generateCypressGovernanceSummary,
+  writeCypressGovernanceSummary,
+  writeCypressGovernanceHistory,
+  readCypressGovernanceHistory,
+  generateCypressGovernanceTrend,
+  writeCypressGovernanceTrend,
 } from "@cleo-quality-specification/core";
 
 const program = new Command();
@@ -192,6 +203,210 @@ program
     const specification = JSON.parse(raw) as TestSpecification;
 
     await generateArtifacts(specification, true);
+  });
+
+program
+  .command("inventory-cypress")
+  .argument("<directory>", "Cypress root directory")
+  .action((directory) => {
+    const service = new CypressInventoryService();
+
+    const inventory = service.buildInventory(directory);
+
+    const validation = validateCypressInventory(inventory);
+
+    const coverage = generateCypressCoverage(inventory);
+
+    console.log("");
+    console.log("Inventory Summary");
+    console.log("-----------------");
+
+    console.log(`Tests: ${validation.totalTests}`);
+
+    console.log("");
+
+    console.log(`Coverage Areas: ${coverage.length}`);
+
+    console.log("");
+
+    console.log(`Missing Domain Tags: ${validation.missingDomainTags}`);
+
+    console.log(
+      `Files Missing Domain Tags: ${validation.missingDomainTagFiles.length}`,
+    );
+
+    validation.missingDomainTagFiles
+      .slice(0, 20)
+      .forEach((file) => console.log(`  - ${file}`));
+
+    console.log("");
+
+    console.log(`Missing Suite Tags: ${validation.missingSuiteTags}`);
+
+    console.log(
+      `Files Missing Suite Tags: ${validation.missingSuiteTagFiles.length}`,
+    );
+
+    validation.missingSuiteTagFiles
+      .slice(0, 20)
+      .forEach((file) => console.log(`  - ${file}`));
+
+    console.log("");
+
+    console.log(`Duplicate IDs: ${validation.duplicateIds.length}`);
+
+    if (validation.duplicateIds.length > 0) {
+      console.log("");
+
+      console.log("Duplicate Test IDs");
+      console.log("------------------");
+
+      validation.duplicateIds.forEach((duplicate) => {
+        console.log(`ID: ${duplicate.id}`);
+
+        duplicate.files.forEach((file) => {
+          console.log(`  - ${file}`);
+        });
+
+        console.log("");
+      });
+    }
+
+    writeCypressInventory("output", "cypress-inventory.json", inventory);
+
+    writeCypressInventory("output", "cypress-test-distribution.json", coverage);
+
+    writeCypressInventory(
+      "output",
+      "cypress-inventory-validation.json",
+      validation,
+    );
+
+    console.log(`✅ Inventory generated (${inventory.length} tests)`);
+
+    console.log("📂 Output: ./output/cypress-inventory.json");
+    console.log("📂 Output: ./output/cypress-test-distribution.json");
+    console.log("📂 Output: ./output/cypress-inventory-validation.json");
+  });
+
+program
+  .command("validate-cypress")
+  .argument("<directory>", "Cypress root directory")
+  .action((directory) => {
+    const service = new CypressInventoryService();
+
+    const specFiles = service.getSpecFiles(directory);
+
+    const result = validateCypressStandards(specFiles);
+
+    const inventory = service.buildInventory(directory);
+
+    const coverage = generateCypressCoverage(inventory);
+
+    const governanceSummary = generateCypressGovernanceSummary(
+      result,
+      coverage,
+    );
+
+    console.log("");
+    console.log("Cypress Standards Report");
+    console.log("------------------------");
+
+    console.log(`Spec Files: ${result.specFiles}`);
+
+    console.log(`Tests: ${result.tests}`);
+
+    console.log(`Files Missing IDs: ${result.missingIds.length}`);
+
+    console.log(
+      `Files Missing Feature Wrappers: ${result.missingFeatureWrappers.length}`,
+    );
+
+    console.log(
+      `Files Missing Tags Blocks: ${result.missingTagsBlocks.length}`,
+    );
+
+    console.log(`Duplicate IDs: ${result.duplicateIds.length}`);
+
+    if (result.duplicateIds.length > 0) {
+      console.log("");
+      console.log("Duplicate Test IDs");
+      console.log("------------------");
+
+      result.duplicateIds.forEach((duplicate) => {
+        console.log(`${duplicate.id}`);
+
+        duplicate.files.forEach((file) => {
+          console.log(`  - ${file}`);
+        });
+
+        console.log("");
+      });
+    }
+
+    console.log("");
+    writeCypressGovernanceSummary(
+      "output",
+      "cypress-governance-summary.json",
+      governanceSummary,
+    );
+
+    writeCypressGovernanceHistory(
+      "output",
+      "cypress-governance-history.json",
+      governanceSummary,
+    );
+
+    const history = readCypressGovernanceHistory(
+      "output",
+      "cypress-governance-history.json",
+    );
+
+    const trend = generateCypressGovernanceTrend(history);
+
+    writeCypressGovernanceTrend(
+      "output",
+      "cypress-governance-trend.json",
+      trend,
+    );
+
+    console.log("");
+    console.log("Governance Summary");
+    console.log("------------------");
+
+    console.log(`Governance Score: ${governanceSummary.score}%`);
+
+    console.log("");
+    console.log("Trend");
+    console.log("-----");
+
+    console.log(
+      `Tests: ${trend.tests.current} (${trend.tests.delta >= 0 ? "+" : ""}${trend.tests.delta})`,
+    );
+
+    console.log(
+      `Coverage Areas: ${trend.coverageAreas.current} (${trend.coverageAreas.delta >= 0 ? "+" : ""}${trend.coverageAreas.delta})`,
+    );
+
+    console.log(
+      `Governance Score: ${trend.score.current}% (${trend.score.delta >= 0 ? "+" : ""}${trend.score.delta})`,
+    );
+
+    const hasFailures =
+      result.duplicateIds.length > 0 ||
+      result.missingIds.length > 0 ||
+      result.missingFeatureWrappers.length > 0 ||
+      result.missingTagsBlocks.length > 0;
+
+    if (hasFailures) {
+      console.log("");
+      console.log("❌ Cypress standards validation failed");
+
+      process.exit(1);
+    }
+
+    console.log("");
+    console.log("✅ Cypress standards validation passed");
   });
 
 program.parse();
