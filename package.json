@@ -11,6 +11,9 @@
     "generate": "tsx apps/cleo-quality-specification-cli/src/main.ts generate",
     "validate": "tsx apps/cleo-quality-specification-cli/src/main.ts validate",
     "generate-spec": "tsx apps/cleo-quality-specification-cli/src/main.ts generate-spec",
+    "inventory-cypress": "tsx apps/cleo-quality-specification-cli/src/main.ts inventory-cypress",
+    "validate-cypress": "tsx apps/cleo-quality-specification-cli/src/main.ts validate-cypress",
+    "publish-confluence": "tsx apps/cleo-quality-specification-cli/src/main.ts publish-confluence",
     "jira": "tsx apps/cleo-quality-specification-cli/src/main.ts jira"
   },
   "devDependencies": {
