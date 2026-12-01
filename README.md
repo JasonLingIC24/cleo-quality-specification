@@ -200,6 +200,16 @@ export interface Scenario {
 - Extract and parse Gherkin
 - Build canonical specifications
 
+## Cypress Automation Governance
+
+- Automation inventory generation
+- Coverage distribution analysis
+- Standards validation
+- Duplicate ID detection
+- Governance scoring
+- Governance trend reporting
+- Confluence dashboard publication
+
 ### Supported Constructs
 
 ```gherkin
@@ -841,6 +851,450 @@ cleo-cypress-codemod
 ```
 
 ---
+
+# Cypress Automation Governance
+
+In addition to specification generation, the platform provides governance capabilities for existing Cypress automation estates.
+
+The governance pipeline inventories, validates, measures, and reports on the health of a Cypress test suite.
+
+```text
+Cypress Estate
+      ↓
+Inventory
+      ↓
+Standards Validation
+      ↓
+Coverage Distribution
+      ↓
+Governance Score
+      ↓
+Trend Analysis
+      ↓
+Confluence Dashboard
+```
+
+## Objectives
+
+The governance model provides visibility into:
+
+- What automated tests exist
+- Which application areas are covered
+- Whether automation standards are being followed
+- Duplicate test identifiers
+- Estate growth trends over time
+- Automation governance health
+
+---
+
+## Inventory
+
+Generate an inventory of all governed Cypress tests:
+
+```bash
+npm run inventory-cypress -- <cypress-root>
+```
+
+Generated artefacts:
+
+```text
+output/
+
+cypress-inventory.json
+
+cypress-test-distribution.json
+
+cypress-inventory-validation.json
+```
+
+Inventory captures:
+
+- Test identifiers
+- Domain classifications
+- Coverage distribution
+- Governance metadata
+
+---
+
+## Standards Validation
+
+Validate governance standards across the entire Cypress estate:
+
+```bash
+npm run validate-cypress -- <cypress-root>
+```
+
+Validation checks:
+
+- Missing test identifiers
+- Missing feature wrappers
+- Missing tag configuration
+- Duplicate identifiers
+
+Example:
+
+```text
+Cypress Standards Report
+
+Spec Files: 90
+Tests: 716
+
+Duplicate IDs: 0
+
+✅ Cypress standards validation passed
+```
+
+Validation failures return:
+
+```text
+process.exit(1)
+```
+
+allowing governance standards to be enforced in CI/CD pipelines.
+
+---
+
+## Coverage Distribution
+
+Coverage distribution is derived from the Cypress directory structure.
+
+Example:
+
+```text
+patients
+├── about
+├── registration
+├── meds
+├── timeline
+```
+
+Output:
+
+```json
+{
+  "domain": "patients",
+  "subdomain": "meds",
+  "tests": 181
+}
+```
+
+Coverage areas are automatically sorted by test count to highlight where automation effort is concentrated.
+
+---
+
+## Governance Reporting
+
+The platform generates consolidated governance artefacts:
+
+```text
+output/
+
+cypress-governance-summary.json
+
+cypress-governance-history.json
+
+cypress-governance-trend.json
+
+cypress-governance-report.json
+
+governance-dashboard.md
+```
+
+### Governance Summary
+
+Provides:
+
+- Spec file count
+- Test count
+- Coverage area count
+- Duplicate identifier count
+- Governance score
+
+Example:
+
+```json
+{
+  "specFiles": 90,
+  "tests": 716,
+  "coverageAreas": 20,
+  "score": 100
+}
+```
+
+### Governance History
+
+Tracks governance state over time.
+
+Example:
+
+```json
+[
+  {
+    "generatedAt": "2026-11-30T12:53:22.495Z",
+    "tests": 716,
+    "score": 100
+  }
+]
+```
+
+A rolling history of up to 365 executions is retained.
+
+### Governance Trend Analysis
+
+Compares the latest governance execution with the previous execution.
+
+Example:
+
+```json
+{
+  "tests": {
+    "current": 716,
+    "previous": 702,
+    "delta": 14
+  }
+}
+```
+
+Metrics include:
+
+- Tests
+- Spec files
+- Coverage areas
+- Governance score
+
+### Consolidated Governance Report
+
+A single report aggregates all governance outputs:
+
+```text
+output/cypress-governance-report.json
+```
+
+Structure:
+
+```json
+{
+  "summary": {},
+  "trend": {},
+  "validation": {},
+  "distribution": []
+}
+```
+
+This report acts as the primary data source for dashboards and integrations.
+
+---
+
+## Governance Dashboard
+
+Generate a Markdown dashboard:
+
+```text
+output/governance-dashboard.md
+```
+
+The dashboard includes:
+
+- Governance score
+- Estate statistics
+- Trend analysis
+- Coverage distribution
+- Validation status
+
+---
+
+## Confluence Publishing
+
+Publish governance results directly to Confluence:
+
+```bash
+npm run publish-confluence
+```
+
+Updates:
+
+```text
+Cypress Automation Governance Dashboard
+```
+
+with:
+
+- Governance summary
+- Trend analysis
+- Coverage distribution
+- Standards validation status
+
+This provides a live view of the automation estate without requiring local execution of governance tooling.
+
+---
+
+# Next Steps & Suggestions
+
+The following enhancements have been identified as future roadmap items.
+
+They are intentionally separated from the current implementation to preserve a stable governance baseline.
+
+## CI/CD Enforcement
+
+Run governance validation during pull requests.
+
+Example:
+
+```yaml
+- npm run validate-cypress
+```
+
+Fail builds when:
+
+- Duplicate IDs are introduced
+- Test IDs are missing
+- Feature wrappers are missing
+- Required tags are missing
+
+This prevents governance regression.
+
+---
+
+## Changed File Validation
+
+Introduce:
+
+```bash
+npm run validate-cypress-changed
+```
+
+to validate only modified spec files.
+
+Benefits:
+
+- Faster execution
+- Better developer feedback
+- Suitable for pull request pipelines
+
+---
+
+## Coverage Gap Analysis
+
+Introduce an application coverage model:
+
+```json
+{
+  "patients": ["about", "meds", "registration"]
+}
+```
+
+Compare:
+
+```text
+Expected Areas
+```
+
+against:
+
+```text
+Covered Areas
+```
+
+to identify untested functionality.
+
+---
+
+## Governance Trend Visualisation
+
+Generate:
+
+- Test growth charts
+- Coverage growth charts
+- Governance score history
+
+for publication to Confluence dashboards.
+
+---
+
+## Automation Quality Metrics
+
+Expand governance reporting with metrics such as:
+
+- Average tests per area
+- Largest automation domains
+- Orphaned test identifiers
+- Unused domain classifications
+- Historical growth rates
+
+---
+
+## Specification Governance Integration
+
+Combine:
+
+```text
+Specification Generation
+```
+
+and
+
+```text
+Cypress Governance
+```
+
+into a unified quality model.
+
+Potential future metrics:
+
+```text
+Specified Assertions
+
+Automated Assertions
+
+Automation Coverage %
+
+Manual Coverage %
+```
+
+This would provide end-to-end visibility from requirements through implementation.
+
+---
+
+## PR Governance Reporting
+
+Publish validation results directly into pull requests.
+
+Example:
+
+```text
+✅ Governance Score: 100%
+
+✅ Duplicate IDs: 0
+
+✅ Missing IDs: 0
+```
+
+Giving developers immediate feedback during review.
+
+---
+
+## Dashboard Enhancements
+
+Future dashboard improvements:
+
+- Colour-coded governance scores
+- Trend indicators
+- Coverage heatmaps
+- Domain ownership reporting
+- Executive summary sections
+
+---
+
+## Confluence Dashboard Evolution
+
+Future dashboard enhancements may include:
+
+- Historical trends
+- Interactive coverage views
+- Governance scorecards
+- Release readiness indicators
+- Quality objectives and targets
+- Automation ownership mapping
 
 # Future Direction
 
