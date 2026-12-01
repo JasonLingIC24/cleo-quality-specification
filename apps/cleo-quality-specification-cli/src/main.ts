@@ -29,7 +29,15 @@ import {
   readCypressGovernanceHistory,
   generateCypressGovernanceTrend,
   writeCypressGovernanceTrend,
+  generateCypressGovernanceReport,
+  writeCypressGovernanceReport,
+  generateGovernanceDashboard,
+  writeGovernanceDashboard,
+  generateConfluenceGovernanceDashboard,
 } from "@cleo-quality-specification/core";
+
+import { ConfluenceClient } from "./confluence/ConfluenceClient.js";
+import { ConfluenceConfig } from "./confluence/ConfluenceConfig.js";
 
 const program = new Command();
 
@@ -364,11 +372,28 @@ program
 
     const trend = generateCypressGovernanceTrend(history);
 
+    const report = generateCypressGovernanceReport(
+      governanceSummary,
+      trend,
+      result,
+      coverage,
+    );
+
     writeCypressGovernanceTrend(
       "output",
       "cypress-governance-trend.json",
       trend,
     );
+
+    writeCypressGovernanceReport(
+      "output",
+      "cypress-governance-report.json",
+      report,
+    );
+
+    const dashboard = generateGovernanceDashboard(report);
+
+    writeGovernanceDashboard("output", "governance-dashboard.md", dashboard);
 
     console.log("");
     console.log("Governance Summary");
@@ -408,5 +433,26 @@ program
     console.log("");
     console.log("✅ Cypress standards validation passed");
   });
+
+program.command("publish-confluence").action(async () => {
+  const reportPath = "output/cypress-governance-report.json";
+
+  if (!fs.existsSync(reportPath)) {
+    throw new Error("Governance report not found. Run validate-cypress first.");
+  }
+
+  const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+
+  const content = generateConfluenceGovernanceDashboard(report);
+
+  const client = new ConfluenceClient();
+
+  const page = await client.getPage(ConfluenceConfig.governancePageId);
+
+  await client.updatePage(page.id, page.title, page.version.number, content);
+
+  console.log("");
+  console.log("✅ Governance dashboard published to Confluence");
+});
 
 program.parse();

@@ -13,6 +13,9 @@ export * from "./generators/generateAssertionTraceability.js";
 export * from "./generators/generateCypressCoverage.js";
 export * from "./generators/generateCypressGovernanceSummary.js";
 export * from "./generators/generateCypressGovernanceTrend.js";
+export * from "./generators/generateCypressGovernanceReport.js";
+export * from "./generators/generateGovernanceDashboard.js";
+export * from "./generators/generateConfluenceGovernanceDashboard.js";
 
 export * from "./identifiers/buildAssertionId.js";
 
@@ -32,6 +35,7 @@ export * from "./models/CypressStandardsValidationResult.js";
 export * from "./models/CypressGovernanceSummary.js";
 export * from "./models/CypressGovernanceHistoryEntry.js";
 export * from "./models/CypressGovernanceTrend.js";
+export * from "./models/CypressGovernanceReport.js";
 
 export * from "./parsers/jiraParser.js";
 export * from "./parsers/manualQaTicketParser.js";
@@ -58,3 +62,5 @@ export * from "./writers/writeCypressInventory.js";
 export * from "./writers/writeCypressGovernanceSummary.js";
 export * from "./writers/writeCypressGovernanceHistory.js";
 export * from "./writers/writeCypressGovernanceTrend.js";
+export * from "./writers/writeCypressGovernanceReport.js";
+export * from "./writers/writeGovernanceDashboard.js";

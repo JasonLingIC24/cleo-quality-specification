@@ -21,7 +21,6 @@ export function generateCypressCoverage(
   }
 
   return [...coverage.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
     .map(([key, tests]) => {
       const [domain, subdomain] = key.split("/");
 
@@ -30,5 +29,16 @@ export function generateCypressCoverage(
         subdomain,
         tests,
       };
+    })
+    .sort((a, b) => {
+      if (b.tests !== a.tests) {
+        return b.tests - a.tests;
+      }
+
+      const aKey = a.subdomain ? `${a.domain}/${a.subdomain}` : a.domain;
+
+      const bKey = b.subdomain ? `${b.domain}/${b.subdomain}` : b.domain;
+
+      return aKey.localeCompare(bKey);
     });
 }
