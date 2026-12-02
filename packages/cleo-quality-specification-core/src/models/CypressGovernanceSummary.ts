@@ -1,7 +1,7 @@
 export interface CypressGovernanceSummary {
   specFiles: number;
 
-  tests: number;
+  governedIds: number;
 
   coverageAreas: number;
 

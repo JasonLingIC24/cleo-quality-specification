@@ -18,9 +18,13 @@ export function writeCypressGovernanceHistory(
   let history: CypressGovernanceHistoryEntry[] = [];
 
   if (fs.existsSync(historyPath)) {
-    history = JSON.parse(
-      fs.readFileSync(historyPath, "utf8"),
-    ) as CypressGovernanceHistoryEntry[];
+    try {
+      history = JSON.parse(
+        fs.readFileSync(historyPath, "utf8"),
+      ) as CypressGovernanceHistoryEntry[];
+    } catch {
+      history = [];
+    }
   }
 
   history.push({
@@ -30,7 +34,7 @@ export function writeCypressGovernanceHistory(
 
     specFiles: summary.specFiles,
 
-    tests: summary.tests,
+    governedIds: summary.governedIds,
 
     coverageAreas: summary.coverageAreas,
 
@@ -50,13 +54,5 @@ export function writeCypressGovernanceHistory(
     )
     .slice(-365);
 
-  if (fs.existsSync(historyPath)) {
-    try {
-      history = JSON.parse(
-        fs.readFileSync(historyPath, "utf8"),
-      ) as CypressGovernanceHistoryEntry[];
-    } catch {
-      history = [];
-    }
-  }
+  fs.writeFileSync(historyPath, JSON.stringify(history, null, 2), "utf8");
 }

@@ -308,7 +308,7 @@ program
     const result = validateCypressStandards(specFiles);
 
     const inventory = service.buildInventory(directory);
-
+    writeCypressInventory("output", "cypress-inventory.json", inventory);
     const coverage = generateCypressCoverage(inventory);
 
     const governanceSummary = generateCypressGovernanceSummary(
@@ -322,7 +322,7 @@ program
 
     console.log(`Spec Files: ${result.specFiles}`);
 
-    console.log(`Tests: ${result.tests}`);
+    console.log(`Governed IDs: ${result.governedIds}`);
 
     console.log(`Files Missing IDs: ${result.missingIds.length}`);
 
@@ -406,7 +406,7 @@ program
     console.log("-----");
 
     console.log(
-      `Tests: ${trend.tests.current} (${trend.tests.delta >= 0 ? "+" : ""}${trend.tests.delta})`,
+      `Governed IDs: ${trend.governedIds.current} (${trend.governedIds.delta >= 0 ? "+" : ""}${trend.governedIds.delta})`,
     );
 
     console.log(

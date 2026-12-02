@@ -24,7 +24,7 @@ export function generateConfluenceGovernanceDashboard(
 
 <p>
 Last Updated:
-<strong>${new Date().toISOString()}</strong>
+<strong>${formatDate(new Date())}</strong>
 </p>
 
 <h2>Governance Summary</h2>
@@ -45,7 +45,7 @@ Last Updated:
 
     <tr>
       <td>Tests</td>
-      <td>${report.summary.tests}</td>
+      <td>${report.summary.governedIds}</td>
     </tr>
 
     <tr>
@@ -76,9 +76,9 @@ Last Updated:
     </tr>
 
     <tr>
-      <td>Tests</td>
-      <td>${report.trend.tests.current}</td>
-      <td>${report.trend.tests.delta}</td>
+      <td>Governed IDs</td>
+      <td>${report.trend.governedIds.current}</td>
+      <td>${report.trend.governedIds.delta}</td>
     </tr>
 
     <tr>
@@ -109,4 +109,15 @@ Last Updated:
   </tbody>
 </table>
 `;
+}
+
+function formatDate(date: Date): string {
+  return date.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+  });
 }

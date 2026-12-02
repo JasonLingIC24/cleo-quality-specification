@@ -22,7 +22,7 @@ export function generateGovernanceDashboard(
 |---------|---------:|
 | Governance Score | ${report.summary.score}% |
 | Spec Files | ${report.summary.specFiles} |
-| Tests | ${report.summary.tests} |
+| Governed IDs | ${report.summary.governedIds} |
 | Coverage Areas | ${report.summary.coverageAreas} |
 | Duplicate IDs | ${report.summary.duplicateIds} |
 | Missing IDs | ${report.summary.missingIds} |
@@ -33,7 +33,7 @@ export function generateGovernanceDashboard(
 
 | Metric | Current | Delta |
 |---------|---------:|---------:|
-| Tests | ${report.trend.tests.current} | ${report.trend.tests.delta >= 0 ? "+" : ""}${report.trend.tests.delta} |
+| Governed IDs | ${report.trend.governedIds.current} | ${report.trend.governedIds.delta >= 0 ? "+" : ""}${report.trend.governedIds.delta} |
 | Coverage Areas | ${report.trend.coverageAreas.current} | ${report.trend.coverageAreas.delta >= 0 ? "+" : ""}${report.trend.coverageAreas.delta} |
 | Governance Score | ${report.trend.score.current}% | ${report.trend.score.delta >= 0 ? "+" : ""}${report.trend.score.delta} |
 

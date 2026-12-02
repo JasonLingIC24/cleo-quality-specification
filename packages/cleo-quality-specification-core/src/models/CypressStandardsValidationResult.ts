@@ -1,7 +1,7 @@
 export interface CypressStandardsValidationResult {
   specFiles: number;
 
-  tests: number;
+  governedIds: number;
 
   missingIds: {
     file: string;

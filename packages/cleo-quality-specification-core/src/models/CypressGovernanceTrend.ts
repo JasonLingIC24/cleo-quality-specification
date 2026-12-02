@@ -9,7 +9,7 @@ export interface CypressGovernanceTrendMetric {
 export interface CypressGovernanceTrend {
   score: CypressGovernanceTrendMetric;
 
-  tests: CypressGovernanceTrendMetric;
+  governedIds: CypressGovernanceTrendMetric;
 
   coverageAreas: CypressGovernanceTrendMetric;
 

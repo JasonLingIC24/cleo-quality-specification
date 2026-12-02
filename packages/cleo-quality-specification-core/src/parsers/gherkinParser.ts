@@ -65,7 +65,9 @@ export function parseGherkinText(text: string): ParsedGherkin {
      *
      */
 
-    const scenarioMatch = line.match(/^Scenario:\s*(.*)$/i);
+    //const scenarioMatch = line.match(/^Scenario:\s*(.*)$/i);
+
+    const scenarioMatch = line.match(/^Scenario\s*[0-9]*\s*:\s*(.*)$/i);
 
     if (scenarioMatch) {
       let scenarioTitle = scenarioMatch[1].trim();
@@ -91,6 +93,7 @@ export function parseGherkinText(text: string): ParsedGherkin {
        */
 
       scenarioTitle = scenarioTitle
+        .replace(/\s*\((\sPASS\s|\sFAIL\s)\)/gi, "")
         .replace(/\s*\((PASS|FAIL)\)/gi, "")
         .replace(/\s*"(PASS|FAIL)"/gi, "")
         .replace(/\s*'(PASS|FAIL)'/gi, "")

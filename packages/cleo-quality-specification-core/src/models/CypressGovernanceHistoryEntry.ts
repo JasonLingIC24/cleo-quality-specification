@@ -5,7 +5,7 @@ export interface CypressGovernanceHistoryEntry {
 
   specFiles: number;
 
-  tests: number;
+  governedIds: number;
 
   coverageAreas: number;
 

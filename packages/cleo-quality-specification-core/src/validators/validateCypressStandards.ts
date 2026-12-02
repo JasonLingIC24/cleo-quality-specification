@@ -13,7 +13,7 @@ export function validateCypressStandards(
 
   const idMap = new Map<string, Set<string>>();
 
-  let tests = 0;
+  let governedIds = 0;
 
   for (const file of specFiles) {
     const content = fs.readFileSync(file, "utf8");
@@ -42,7 +42,7 @@ export function validateCypressStandards(
     // Test case IDs
     //
 
-    const testRegex = /it\s*\(\s*[`'"]\[([A-Z0-9-]+)\]/g;
+    const testRegex = /it(?:(\.skip|\.only))?\s*\(\s*[`'"]\[([A-Z0-9-]+)\]/g;
 
     let match: RegExpExecArray | null;
 
@@ -51,9 +51,9 @@ export function validateCypressStandards(
     while ((match = testRegex.exec(content)) !== null) {
       fileHasIds = true;
 
-      tests++;
+      governedIds++;
 
-      const id = match[1];
+      const id = match[2];
 
       if (!idMap.has(id)) {
         idMap.set(id, new Set<string>());
@@ -80,7 +80,7 @@ export function validateCypressStandards(
   return {
     specFiles: specFiles.length,
 
-    tests,
+    governedIds,
 
     missingIds,
 

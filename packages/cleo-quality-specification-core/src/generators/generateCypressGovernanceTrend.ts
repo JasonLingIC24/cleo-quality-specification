@@ -25,7 +25,7 @@ export function generateCypressGovernanceTrend(
   return {
     score: buildMetric(current.score, previous.score),
 
-    tests: buildMetric(current.tests, previous.tests),
+    governedIds: buildMetric(current.governedIds, previous.governedIds),
 
     coverageAreas: buildMetric(current.coverageAreas, previous.coverageAreas),
 

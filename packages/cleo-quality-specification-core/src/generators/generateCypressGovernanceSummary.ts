@@ -13,17 +13,17 @@ export function generateCypressGovernanceSummary(
     validation.missingTagsBlocks.length;
 
   const score =
-    validation.tests === 0
+    validation.governedIds === 0
       ? 100
       : Math.max(
           0,
-          Number(((1 - violations / validation.tests) * 100).toFixed(2)),
+          Number(((1 - violations / validation.governedIds) * 100).toFixed(2)),
         );
 
   return {
     specFiles: validation.specFiles,
 
-    tests: validation.tests,
+    governedIds: validation.governedIds,
 
     coverageAreas: coverage.length,
 

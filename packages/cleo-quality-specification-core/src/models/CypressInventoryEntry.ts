@@ -1,9 +1,13 @@
+export type CypressTestModifier = "normal" | "skip" | "only";
+
 export interface CypressInventoryEntry {
   file: string;
 
   id: string;
 
   title: string;
+
+  modifier: CypressTestModifier;
 
   domain?: string;
 

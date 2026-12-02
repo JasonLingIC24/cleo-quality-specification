@@ -1,4 +1,7 @@
-import type { CypressInventoryEntry } from "../models/CypressInventoryEntry.js";
+import type {
+  CypressInventoryEntry,
+  CypressTestModifier,
+} from "../models/CypressInventoryEntry.js";
 
 export function parseCypressInventory(
   fileName: string,
@@ -14,15 +17,24 @@ export function parseCypressInventory(
     fileContent.match(/@suite:([a-z0-9-]+)/)?.[1] ??
     fileContent.match(/@nightly|@smoke|@regression/)?.[0]?.replace("@", "");
 
-  const testRegex = /it\s*\(\s*[`'"]\[([A-Z0-9-]+)\]\s*([^`'"]+)/g;
+  const testRegex =
+    /it(?:(\.skip|\.only))?\s*\(\s*[`'"]\[([A-Z0-9-]+)\]\s*([^`'"]+)/g;
 
   let match: RegExpExecArray | null;
 
   while ((match = testRegex.exec(fileContent)) !== null) {
+    const modifier: CypressTestModifier =
+      match[1] === ".skip" ? "skip" : match[1] === ".only" ? "only" : "normal";
+
     entries.push({
       file: fileName,
-      id: match[1].trim(),
-      title: match[2].trim(),
+
+      id: match[2].trim(),
+
+      title: match[3].trim(),
+
+      modifier,
+
       domain,
       subdomain,
       suite,
