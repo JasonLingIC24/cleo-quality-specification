@@ -7,6 +7,8 @@ export interface CypressInventoryEntry {
 
   title: string;
 
+  feature?: string;
+
   modifier: CypressTestModifier;
 
   domain?: string;

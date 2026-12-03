@@ -4,7 +4,28 @@ export function generateFeature(specification: TestSpecification): string {
   const lines: string[] = [];
 
   lines.push("@manual");
+
+  if (specification.domain) {
+    lines.push(`@domain:${specification.domain}`);
+  }
+
+  if (specification.subdomain) {
+    lines.push(`@subdomain:${specification.subdomain}`);
+  }
+
+  lines.push("");
+
   lines.push(`Feature: ${specification.summary}`);
+
+  lines.push("");
+
+  if (specification.domain) {
+    lines.push(`  # Domain: ${specification.domain}`);
+  }
+
+  if (specification.subdomain) {
+    lines.push(`  # Subdomain: ${specification.subdomain}`);
+  }
 
   lines.push("");
 

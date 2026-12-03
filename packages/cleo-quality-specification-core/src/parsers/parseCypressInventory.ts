@@ -13,6 +13,8 @@ export function parseCypressInventory(
 
   const subdomain = fileContent.match(/@subdomain:([a-z0-9-]+)/)?.[1];
 
+  const feature = fileContent.match(/Feature:\s*(.+)/)?.[1];
+
   const suite =
     fileContent.match(/@suite:([a-z0-9-]+)/)?.[1] ??
     fileContent.match(/@nightly|@smoke|@regression/)?.[0]?.replace("@", "");
@@ -34,6 +36,8 @@ export function parseCypressInventory(
       title: match[3].trim(),
 
       modifier,
+
+      feature,
 
       domain,
       subdomain,

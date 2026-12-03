@@ -1085,46 +1085,330 @@ This report acts as the primary data source for dashboards and integrations.
 
 ---
 
-## Governance Dashboard
+# Governance Dashboard
 
-Generate a Markdown dashboard:
+The platform generates a consolidated automation governance dashboard that can be reviewed locally or published directly to Confluence.
+
+The dashboard is derived from:
 
 ```text
-output/governance-dashboard.md
+output/cypress-governance-report.json
 ```
 
-The dashboard includes:
+which acts as the canonical governance reporting contract.
 
-- Governance score
-- Estate statistics
-- Trend analysis
-- Coverage distribution
-- Validation status
+```text
+Cypress Estate
+      ↓
+Inventory
+      ↓
+Validation
+      ↓
+Coverage Analysis
+      ↓
+Governance Report
+      ↓
+Governance Dashboard
+      ↓
+Confluence
+```
 
 ---
 
-## Confluence Publishing
+## Dashboard Sections
 
-Publish governance results directly to Confluence:
+### Executive Summary
+
+Provides a high-level overview of the automation estate.
+
+Key metrics include:
+
+- Governance Score
+- Spec File Count
+- Governed ID Count
+- Coverage Area Count
+- Validation Compliance
+
+This section is intended to provide a quick assessment of automation health and governance maturity.
+
+---
+
+### Trend
+
+Compares the latest governance execution with the previous recorded baseline.
+
+Metrics include:
+
+- Governed ID Growth
+- Coverage Area Growth
+- Governance Score Change
+
+Trend reporting helps identify automation growth, governance improvements, and unexpected reductions in estate coverage.
+
+---
+
+### Coverage Distribution
+
+Displays automation coverage by application area.
+
+Example:
+
+```text
+patients/meds             181
+serviceProvider           111
+users                      86
+reports                    60
+```
+
+Coverage Distribution highlights where automation effort is currently concentrated and helps identify areas that may require additional investment.
+
+---
+
+### Domain Analytics
+
+Groups governed tests by business domain.
+
+Example:
+
+```text
+patients
+users
+reports
+serviceProvider
+```
+
+This provides visibility into how automation is distributed across the product and supports conversations around quality ownership, coverage strategy, and risk management.
+
+---
+
+### Suite Analytics
+
+Groups governed tests by execution suite.
+
+Example:
+
+```text
+nightly
+```
+
+Suite analytics help teams understand execution scope, optimise pipeline design, and determine which tests contribute to release confidence.
+
+---
+
+### Modifier Analytics
+
+Reports the operational state of governed tests.
+
+Example:
+
+```text
+normal
+skip
+only
+```
+
+Modifier Analytics helps identify disabled or focused tests that may impact execution behaviour or estate health.
+
+---
+
+### Skipped Tests
+
+Provides visibility into governed tests that are currently excluded from execution.
+
+For each skipped test the dashboard records:
+
+- Test ID
+- Feature Name
+- Spec File
+
+Skipped test reporting helps teams track technical debt and understand known gaps in automation coverage.
+
+---
+
+### Validation Status
+
+Reports compliance with established Cypress governance standards.
+
+Validation checks include:
+
+- Unique Test IDs
+- Feature Wrappers
+- Tag Configuration
+- Duplicate Detection
+
+A fully compliant estate improves traceability, reporting accuracy, maintainability, and governance confidence.
+
+---
+
+# Discovery & Query Capability
+
+The governance report includes a classification engine that allows the automation estate to be explored by domain, suite, and execution modifier.
+
+These commands provide on-demand reports and export results to CSV for analysis in Excel, Confluence, or other reporting platforms.
+
+---
+
+## List Available Classifications
+
+Display all discovered domains, suites, and modifiers together with governed ID counts and estate coverage percentages.
+
+```bash
+npm run list-classifications
+```
+
+Example:
+
+```text
+Domains
+-------
+
+patients: 376 (52.37%)
+serviceProvider: 111 (15.46%)
+users: 86 (11.98%)
+
+Suites
+------
+
+nightly: 566 (78.83%)
+
+Modifiers
+---------
+
+normal: 716 (99.72%)
+skip: 2 (0.28%)
+```
+
+---
+
+## Query a Single Classification
+
+List all governed tests belonging to a specific classification:
+
+```bash
+npm run list-tests patients
+
+npm run list-tests nightly
+
+npm run list-tests skip
+```
+
+Example output:
+
+```text
+Classifications: patients
+
+Matching Tests: 376 (52.37%)
+
+CSV: output/patients.csv
+```
+
+Generated CSV structure:
+
+```csv
+Id,Feature,Title,File
+
+PAT-A-TC-01,About Patient,...
+PAT-A-TC-02,About Patient,...
+```
+
+---
+
+## Query Multiple Classifications
+
+Combine classifications to identify intersecting test populations.
+
+Example:
+
+```bash
+npm run list-tests patients nightly
+```
+
+Returns:
+
+```text
+All patient-domain tests that participate in the nightly execution suite.
+```
+
+Generated output:
+
+```text
+output/patients-nightly.csv
+```
+
+Additional examples:
+
+```bash
+npm run list-tests patients skip
+```
+
+Returns:
+
+```text
+Patient-domain tests currently excluded from execution.
+```
+
+```bash
+npm run list-tests users nightly
+```
+
+Returns:
+
+```text
+User-management tests executed in the nightly suite.
+```
+
+```bash
+npm run list-tests reports nightly
+```
+
+Returns:
+
+```text
+Reporting tests executed during nightly runs.
+```
+
+---
+
+## CSV Exports
+
+Query commands automatically generate CSV exports containing:
+
+- Test ID
+- Feature Name
+- Test Title
+- Spec File Path
+
+Example:
+
+```text
+output/patients.csv
+
+output/nightly.csv
+
+output/patients-nightly.csv
+
+output/skip.csv
+```
+
+The exports are sorted to improve readability and can be shared directly with stakeholders or attached to governance reviews.
+
+---
+
+## Confluence Publication
+
+Publish the dashboard directly to Confluence:
 
 ```bash
 npm run publish-confluence
 ```
 
-Updates:
+The dashboard is published to:
 
 ```text
 Cypress Automation Governance Dashboard
 ```
 
-with:
-
-- Governance summary
-- Trend analysis
-- Coverage distribution
-- Standards validation status
-
-This provides a live view of the automation estate without requiring local execution of governance tooling.
+and provides stakeholders with a live view of automation health, coverage, classification, governance compliance, and estate growth trends without requiring direct access to the repository.
 
 ---
 

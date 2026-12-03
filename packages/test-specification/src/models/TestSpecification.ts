@@ -7,13 +7,15 @@ export interface TestSpecification {
 
   metadata: SpecificationMetadata;
 
-  tags?: string[];
-
   jiraKey: string;
 
   parentStoryKey?: string;
 
   summary: string;
+
+  domain?: string;
+
+  subdomain?: string;
 
   background?: string[];
 

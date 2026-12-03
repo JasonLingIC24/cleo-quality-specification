@@ -57,13 +57,32 @@ export async function generateWorkbook(
    */
 
   addMetadataRow(sheet, "Feature", specification.summary);
+
   addMetadataRow(sheet, "Workbook ID", specification.jiraKey.toLowerCase());
+
   addMetadataRow(sheet, "Feature ID", {
     text: specification.jiraKey,
     hyperlink: `https://cleosystems.atlassian.net/browse/${specification.jiraKey}`,
   });
-  addMetadataRow(sheet, "Domain", "");
-  addMetadataRow(sheet, "Tags", "@manual");
+
+  addMetadataRow(sheet, "Domain", specification.domain ?? "");
+
+  addMetadataRow(sheet, "Subdomain", specification.subdomain ?? "");
+
+  addMetadataRow(
+    sheet,
+    "Tags",
+    [
+      "@manual",
+      specification.domain ? `@domain:${specification.domain}` : undefined,
+      specification.subdomain
+        ? `@subdomain:${specification.subdomain}`
+        : undefined,
+    ]
+      .filter(Boolean)
+      .join(", "),
+  );
+
   addMetadataRow(sheet, "Product", "Elevate");
   addMetadataRow(sheet, "Version", "");
   addMetadataRow(sheet, "Environment", "Staging");

@@ -80,9 +80,22 @@ export function generateCypress(specification: TestSpecification): string {
    * ============================================================
    */
 
+  const tags = ["@default"];
+
+  if (specification.domain) {
+    tags.push(`@domain:${specification.domain}`);
+  }
+
+  if (specification.subdomain) {
+    tags.push(`@subdomain:${specification.subdomain}`);
+  }
+
   lines.push(
     "describe(",
     `  ${quote(`Feature: ${specification.summary}`)},`,
+    "  {",
+    `    tags: [${tags.map((tag) => `"${tag}"`).join(", ")}],`,
+    "  },",
     "  () => {",
     "",
   );

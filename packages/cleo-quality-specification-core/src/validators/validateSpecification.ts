@@ -6,13 +6,6 @@ import type { ValidationResult } from "../models/ValidationResult.js";
 
 const ASSERTION_ID_REGEX = /^MA-[A-Z]+-\d+-\d+$/;
 
-const VALID_TAG_PREFIXES = [
-  "@domain:",
-  "@subdomain:",
-  "@suite:",
-  "@capability:",
-];
-
 export function validateSpecification(
   specification: TestSpecification,
 ): ValidationResult {
@@ -34,43 +27,19 @@ export function validateSpecification(
   }
 
   //
-  // Tags
+  // Domain
   //
 
-  const tags = specification.tags ?? [];
-
-  const seenTags = new Set<string>();
-
-  for (const tag of tags) {
-    if (seenTags.has(tag)) {
-      errors.push(`Duplicate tag detected: ${tag}`);
-    }
-
-    seenTags.add(tag);
-
-    if (tag !== tag.toLowerCase()) {
-      errors.push(`Tag must be lowercase: ${tag}`);
-    }
-
-    const validPrefix = VALID_TAG_PREFIXES.some((prefix) =>
-      tag.startsWith(prefix),
-    );
-
-    if (!validPrefix) {
-      errors.push(`Unsupported tag format: ${tag}`);
-    }
+  if (specification.domain && specification.domain.trim().length === 0) {
+    errors.push("Specification domain cannot be empty");
   }
 
-  const domainTags = tags.filter((tag) => tag.startsWith("@domain:"));
+  //
+  // Subdomain
+  //
 
-  const subdomainTags = tags.filter((tag) => tag.startsWith("@subdomain:"));
-
-  if (domainTags.length > 1) {
-    errors.push("Specification contains multiple domain tags");
-  }
-
-  if (subdomainTags.length > 1) {
-    errors.push("Specification contains multiple subdomain tags");
+  if (specification.subdomain && specification.subdomain.trim().length === 0) {
+    errors.push("Specification subdomain cannot be empty");
   }
 
   //

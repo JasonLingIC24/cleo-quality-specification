@@ -1,15 +1,20 @@
+import type { JiraIssue } from "../jira/JiraIssue.js";
 import {
   TEST_SPECIFICATION_VERSION,
   type TestSpecification,
 } from "@cleo-quality-specification/test-specification";
-
-import type { JiraIssue } from "../jira/JiraIssue.js";
-
 import { adfToText } from "./adfToText.js";
 import { parseGherkinText } from "./gherkinParser.js";
+import { parseDomain } from "./parseDomain.js";
+import { parseSubdomain } from "./parseSubdomain.js";
 
 export function parseJiraIssue(issue: JiraIssue): TestSpecification {
   const text = adfToText(issue.description);
+
+  const domain = parseDomain(text);
+
+  const subdomain = parseSubdomain(text);
+
   const parsed = parseGherkinText(text);
 
   let assertionSequence = 1;
@@ -27,6 +32,10 @@ export function parseJiraIssue(issue: JiraIssue): TestSpecification {
     jiraKey: issue.key,
 
     summary: parsed.feature ?? issue.summary,
+
+    domain,
+
+    subdomain,
 
     acceptanceCriteria: parsed.scenarios.map((scenario, index) => ({
       id: `AC-${index + 1}`,

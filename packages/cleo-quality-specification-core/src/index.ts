@@ -4,6 +4,8 @@ export type {
   AcceptanceCriterion,
 } from "@cleo-quality-specification/test-specification";
 
+export * from "./constants/DomainPrefixes.js";
+
 export * from "./generators/generateFeature.js";
 export * from "./generators/generateSpreadsheet.js";
 export * from "./generators/generateSpreadsheetCsv.js";
@@ -16,6 +18,10 @@ export * from "./generators/generateCypressGovernanceTrend.js";
 export * from "./generators/generateCypressGovernanceReport.js";
 export * from "./generators/generateGovernanceDashboard.js";
 export * from "./generators/generateConfluenceGovernanceDashboard.js";
+export * from "./generators/generateCypressTagSummary.js";
+
+export * from "./helpers/findClassification.js";
+export * from "./helpers/buildArtifactPrefix.js";
 
 export * from "./identifiers/buildAssertionId.js";
 
@@ -36,12 +42,14 @@ export * from "./models/CypressGovernanceSummary.js";
 export * from "./models/CypressGovernanceHistoryEntry.js";
 export * from "./models/CypressGovernanceTrend.js";
 export * from "./models/CypressGovernanceReport.js";
+export * from "./models/CypressTagSummary.js";
 
-export * from "./parsers/jiraParser.js";
 export * from "./parsers/manualQaTicketParser.js";
 export * from "./parsers/jiraIssueParser.js";
 export * from "./parsers/adfToText.js";
 export * from "./parsers/gherkinParser.js";
+export * from "./parsers/parseDomain.js";
+export * from "./parsers/parseSubdomain.js";
 
 export * from "./readers/readCypressGovernanceHistory.js";
 
@@ -64,3 +72,4 @@ export * from "./writers/writeCypressGovernanceHistory.js";
 export * from "./writers/writeCypressGovernanceTrend.js";
 export * from "./writers/writeCypressGovernanceReport.js";
 export * from "./writers/writeGovernanceDashboard.js";
+export * from "./writers/writeTagClassificationCsv.js";

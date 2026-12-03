@@ -4,6 +4,7 @@ import fs from "fs";
 import { Command } from "commander";
 import type { TestSpecification } from "@cleo-quality-specification/test-specification";
 import {
+  buildArtifactPrefix,
   parseManualQaTicket,
   generateFeature,
   generateCypress,
@@ -34,8 +35,11 @@ import {
   generateGovernanceDashboard,
   writeGovernanceDashboard,
   generateConfluenceGovernanceDashboard,
+  generateCypressTagSummary,
+  writeTagClassificationCsv,
+  findClassification,
+  CypressTagClassification,
 } from "@cleo-quality-specification/core";
-
 import { ConfluenceClient } from "./confluence/ConfluenceClient.js";
 import { ConfluenceConfig } from "./confluence/ConfluenceConfig.js";
 
@@ -66,29 +70,19 @@ async function generateArtifacts(
 
   const outputDir = "output";
 
-  writeFeature(
-    outputDir,
-    `${specification.jiraKey}.feature`,
-    generateFeature(specification),
-  );
+  const prefix = buildArtifactPrefix(specification);
 
-  writeCypress(
-    outputDir,
-    `${specification.jiraKey}.spec.ts`,
-    generateCypress(specification),
-  );
+  writeFeature(outputDir, `${prefix}.feature`, generateFeature(specification));
 
-  writeSpecification(
-    outputDir,
-    `${specification.jiraKey}.specification.json`,
-    specification,
-  );
+  writeCypress(outputDir, `${prefix}.spec.ts`, generateCypress(specification));
+
+  writeSpecification(outputDir, `${prefix}.specification.json`, specification);
 
   const traceability = generateAssertionTraceability(specification);
 
   writeTraceability(
     outputDir,
-    `${specification.jiraKey}-assertion-traceability.json`,
+    `${prefix}-assertion-traceability.json`,
     traceability,
   );
 
@@ -99,14 +93,10 @@ async function generateArtifacts(
   if (includeWorkbook) {
     const workbook = await generateWorkbook(specification);
 
-    await writeWorkbook(
-      outputDir,
-      `${specification.jiraKey}-manual-tests.xlsx`,
-      workbook,
-    );
+    await writeWorkbook(outputDir, `${prefix}-manual-tests.xlsx`, workbook);
   }
 
-  console.log(`✅ Generated artefacts for ${specification.jiraKey}`);
+  console.log(`✅ Generated artefacts for ${prefix}`);
   console.log(`📂 Output: ./${outputDir}`);
 }
 
@@ -308,6 +298,9 @@ program
     const result = validateCypressStandards(specFiles);
 
     const inventory = service.buildInventory(directory);
+
+    const tagSummary = generateCypressTagSummary(inventory);
+
     writeCypressInventory("output", "cypress-inventory.json", inventory);
     const coverage = generateCypressCoverage(inventory);
 
@@ -377,6 +370,7 @@ program
       trend,
       result,
       coverage,
+      tagSummary,
     );
 
     writeCypressGovernanceTrend(
@@ -455,4 +449,126 @@ program.command("publish-confluence").action(async () => {
   console.log("✅ Governance dashboard published to Confluence");
 });
 
+program
+  .command("list-tests")
+  .argument("<classifications...>")
+  .action((classifications: string[]) => {
+    const reportPath = "output/cypress-governance-report.json";
+
+    if (!fs.existsSync(reportPath)) {
+      throw new Error(
+        "Governance report not found. Run validate-cypress first.",
+      );
+    }
+
+    const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+
+    const tagSummary = report.tagSummary;
+
+    const totalGovernedIds = report.summary.governedIds;
+
+    const matches = classifications.map((classification) => {
+      const result = findClassification(tagSummary, classification);
+
+      if (!result) {
+        throw new Error(`Classification not found: ${classification}`);
+      }
+
+      return result;
+    });
+
+    const first = matches[0];
+
+    const filtered = first.tests.filter((test) =>
+      matches.every((match) =>
+        match.tests.some((candidate) => candidate.id === test.id),
+      ),
+    );
+
+    const outputFile = `${classifications.join("-")}.csv`;
+
+    writeTagClassificationCsv("output", outputFile, filtered);
+
+    console.log("");
+
+    console.log(`Classifications: ${classifications.join(", ")}`);
+
+    const percentage = ((filtered.length / totalGovernedIds) * 100).toFixed(2);
+
+    console.log(`Matching Tests: ${filtered.length} (${percentage}%)`);
+
+    console.log(`CSV: output/${outputFile}`);
+  });
+
+program.command("list-classifications").action(() => {
+  const reportPath = "output/cypress-governance-report.json";
+
+  if (!fs.existsSync(reportPath)) {
+    throw new Error("Governance report not found. Run validate-cypress first.");
+  }
+
+  const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+
+  const totalGovernedIds = report.summary.governedIds;
+
+  const tagSummary = report.tagSummary;
+
+  const domains = Object.entries(tagSummary.domains) as [
+    string,
+    CypressTagClassification,
+  ][];
+
+  const suites = Object.entries(tagSummary.suites) as [
+    string,
+    CypressTagClassification,
+  ][];
+
+  const modifiers = Object.entries(tagSummary.modifiers) as [
+    string,
+    CypressTagClassification,
+  ][];
+
+  console.log("");
+
+  console.log("Domains");
+  console.log("-------");
+
+  domains
+    .sort(([, a], [, b]) => b.count - a.count)
+    .forEach(([domain, value]) => {
+      const percentage = ((value.count / totalGovernedIds) * 100).toFixed(2);
+
+      console.log(`${domain}: ${value.count} (${percentage}%)`);
+    });
+
+  console.log("");
+
+  console.log("Suites");
+  console.log("------");
+
+  suites
+    .sort(([, a], [, b]) => b.count - a.count)
+    .forEach(([suite, value]) => {
+      const percentage = ((value.count / totalGovernedIds) * 100).toFixed(2);
+
+      console.log(`${suite}: ${value.count} (${percentage}%)`);
+    });
+
+  console.log("");
+
+  console.log("Modifiers");
+  console.log("---------");
+
+  modifiers
+    .sort(([, a], [, b]) => b.count - a.count)
+    .forEach(([modifier, value]) => {
+      const percentage = ((value.count / totalGovernedIds) * 100).toFixed(2);
+
+      console.log(`${modifier}: ${value.count} (${percentage}%)`);
+    });
+
+  console.log("");
+
+  console.log(`Total Governed IDs: ${totalGovernedIds}`);
+});
 program.parse();
