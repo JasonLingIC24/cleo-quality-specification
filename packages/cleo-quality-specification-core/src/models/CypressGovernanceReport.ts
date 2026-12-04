@@ -1,3 +1,4 @@
+import type { CoverageGapAnalysis } from "./CoverageGapAnalysis.js";
 import type { CypressCoverageEntry } from "./CypressCoverageEntry.js";
 import type { CypressGovernanceSummary } from "./CypressGovernanceSummary.js";
 import type { CypressGovernanceTrend } from "./CypressGovernanceTrend.js";
@@ -14,4 +15,6 @@ export interface CypressGovernanceReport {
   distribution: CypressCoverageEntry[];
 
   tagSummary: CypressTagSummary;
+
+  coverageGapAnalysis: CoverageGapAnalysis;
 }

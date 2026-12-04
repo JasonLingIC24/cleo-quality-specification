@@ -1,5 +1,7 @@
 import type { CypressGovernanceReport } from "../models/CypressGovernanceReport.js";
 import type { CypressTagClassification } from "../models/CypressTagSummary.js";
+import { loadApplicationMap } from "../config/loadApplicationMap.js";
+import type { ApplicationMap } from "../models/ApplicationMap.js";
 
 function buildPercentage(count: number, total: number): string {
   return ((count / total) * 100).toFixed(2);
@@ -30,12 +32,106 @@ function buildTagTable(
   <p>${description}</p>
 
   <table>
+    <tbody>
+      <tr>
+        <th>Name</th>
+        <th>Governed IDs</th>
+        <th>Coverage</th>
+      </tr>
+
+      ${rows}
+
+    </tbody>
+  </table>
+  <hr />
 `;
+}
+
+function buildCoverageGapSection(report: CypressGovernanceReport): string {
+  const analysis = report.coverageGapAnalysis;
+
+  const rows = analysis.entries
+    .sort((a, b) => {
+      const domainComparison = a.domain.localeCompare(b.domain);
+
+      if (domainComparison !== 0) {
+        return domainComparison;
+      }
+
+      return (a.subdomain ?? "").localeCompare(b.subdomain ?? "");
+    })
+    .map(
+      (entry) => `
+        <tr>
+          <td>${entry.domain}</td>
+          <td>${entry.subdomain ?? "Root Domain"}</td>
+          <td>${entry.testCount}</td>
+          <td>${entry.covered ? "✅ Covered" : "❌ Missing"}</td>
+        </tr>
+      `,
+    )
+    .join("");
+
+  return `
+    <h2>Coverage Gap Analysis</h2>
+    <p>Coverage Gap Analysis compares the approved Application Coverage Map against the current Cypress automation inventory. It highlights areas of the application that currently have test coverage and identifies any gaps requiring future automation investment.</p>
+
+    <table>
+      <tbody>
+        <tr>
+          <th>Metric</th>
+          <th>Value</th>
+        </tr>
+
+        <tr>
+          <td>Total Areas</td>
+          <td>${analysis.totalAreas}</td>
+        </tr>
+
+        <tr>
+          <td>Covered Areas</td>
+          <td>${analysis.coveredAreas}</td>
+        </tr>
+
+        <tr>
+          <td>Coverage Gaps</td>
+          <td>${analysis.uncoveredAreas}</td>
+        </tr>
+
+        <tr>
+          <td>Coverage Percentage</td>
+          <td>${analysis.coveragePercentage}%</td>
+        </tr>
+
+        <tr>
+          <td>Coverage Status</td>
+          <td>${analysis.uncoveredAreas === 0 ? "✅ Full Coverage" : "⚠️ Coverage Gaps Present"}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table>
+      <tbody>
+        <tr>
+          <th>Domain</th>
+          <th>Subdomain</th>
+          <th>Governed IDs</th>
+          <th>Status</th>
+        </tr>
+
+        ${rows}
+
+      </tbody>
+    </table>
+    <hr />
+  `;
 }
 
 export function generateConfluenceGovernanceDashboard(
   report: CypressGovernanceReport,
 ): string {
+  const applicationMap = loadApplicationMap();
+
   const totalGovernedIds = report.summary.governedIds;
 
   const topCoverageAreas = report.distribution
@@ -82,14 +178,11 @@ export function generateConfluenceGovernanceDashboard(
 This dashboard provides a consolidated view of the Cypress automation estate. It combines governance validation, coverage analysis, test classification, and historical trend reporting to help engineering teams understand automation health, monitor growth, and maintain consistency across the test portfolio.
 </p>
 <p>
-Last Updated:
-<strong>${formatDate(new Date())}</strong>
+Last Updated: <strong>${formatDate(new Date())}</strong>
 </p>
-
+<hr />
 <h2>Executive Summary</h2>
-<p>
-The Executive Summary provides a high-level view of the overall automation estate. It highlights the current governance score, total governed test inventory, coverage breadth, and validation health. This section is intended for stakeholders who need a quick assessment of automation quality without reviewing detailed coverage or trend information.
-</p>
+<p>The Executive Summary provides a high-level view of the overall automation estate. It highlights the current governance score, total governed test inventory, coverage breadth, and validation health. This section is intended for stakeholders who need a quick assessment of automation quality without reviewing detailed coverage or trend information.</p>
 <table>
   <tbody>
 
@@ -140,11 +233,9 @@ The Executive Summary provides a high-level view of the overall automation estat
 
   </tbody>
 </table>
-
+<hr />
 <h2>Trend</h2>
-<p>
-Trend metrics compare the latest governance execution with the previous baseline. This helps identify estate growth, governance improvements, and coverage expansion over time. Positive trends typically indicate increased automation coverage, while sudden decreases may highlight removed tests, classification changes, or governance regressions.
-</p>
+<p>Trend metrics compare the latest governance execution with the previous baseline. This helps identify estate growth, governance improvements, and coverage expansion over time. Positive trends typically indicate increased automation coverage, while sudden decreases may highlight removed tests, classification changes, or governance regressions.</p>
 <table>
   <tbody>
 
@@ -180,11 +271,9 @@ Trend metrics compare the latest governance execution with the previous baseline
 
   </tbody>
 </table>
-
+<hr />
 <h2>Coverage Distribution</h2>
-<p>
-Coverage Distribution shows where automated testing effort is concentrated across the application. Areas with the highest governed test counts represent the most heavily automated capabilities, while areas with lower coverage may highlight opportunities for additional automation investment.
-</p>
+<p>Coverage Distribution shows where automated testing effort is concentrated across the application. Areas with the highest governed test counts represent the most heavily automated capabilities, while areas with lower coverage may highlight opportunities for additional automation investment.</p>
 <table>
   <tbody>
 
@@ -197,7 +286,7 @@ Coverage Distribution shows where automated testing effort is concentrated acros
 
   </tbody>
 </table>
-
+<hr />
 ${buildTagTable(
   "Domain Analytics",
   "Domain Analytics groups governed tests by business area and provides visibility into how automation is distributed across the product. This helps identify which functional domains receive the greatest test coverage and supports conversations around quality ownership, risk management, and coverage strategy.",
@@ -212,6 +301,10 @@ ${buildTagTable(
   totalGovernedIds,
 )}
 
+${buildApplicationMapSection(applicationMap)}
+
+${buildCoverageGapSection(report)}
+
 ${buildTagTable(
   "Modifier Analytics",
   "Modifier Analytics highlights the operational state of governed tests. It identifies active, skipped, and focused test definitions, providing visibility into tests that are temporarily disabled, under investigation, or potentially configured in a way that could affect execution behaviour.",
@@ -220,9 +313,7 @@ ${buildTagTable(
 )}
 
 <h2>Skipped Tests</h2>
-<p>
-Skipped Tests represent governed test cases that are currently excluded from execution. Reviewing skipped tests regularly helps teams understand known automation gaps, assess technical debt, and determine whether disabled scenarios should be restored, replaced, or formally retired.
-</p>
+<p>Skipped Tests represent governed test cases that are currently excluded from execution. Reviewing skipped tests regularly helps teams understand known automation gaps, assess technical debt, and determine whether disabled scenarios should be restored, replaced, or formally retired.</p>
 <table>
   <tbody>
 
@@ -236,11 +327,8 @@ Skipped Tests represent governed test cases that are currently excluded from exe
 
   </tbody>
 </table>
-
-<h2>Validation Status</h2>
-<p>
-Validation Status reports compliance with the established Cypress governance standards. It verifies the presence of unique test identifiers, feature wrappers, tagging conventions, and duplicate detection rules. A fully compliant estate improves traceability, reporting accuracy, and long-term maintainability.
-</p>
+<hr /><h2>Validation Status</h2>
+<p>Validation Status reports compliance with the established Cypress governance standards. It verifies the presence of unique test identifiers, feature wrappers, tagging conventions, and duplicate detection rules. A fully compliant estate improves traceability, reporting accuracy, and long-term maintainability.</p>
 <table>
   <tbody>
 
@@ -288,4 +376,32 @@ function formatDate(date: Date): string {
     minute: "2-digit",
     timeZone: "UTC",
   });
+}
+function buildApplicationMapSection(applicationMap: ApplicationMap): string {
+  const domains = Object.entries(applicationMap)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(
+      ([domain, subdomains]) => `
+        <h3>${domain}</h3>
+
+        <ul>
+          ${
+            subdomains.length > 0
+              ? subdomains
+                  .sort()
+                  .map((subdomain) => `<li>${subdomain}</li>`)
+                  .join("")
+              : "<li>Root domain only</li>"
+          }
+        </ul>
+      `,
+    )
+    .join("");
+
+  return `
+    <h2>Application Coverage Map</h2>
+    <p>The application map represents the approved Domain and Subdomain hierarchy used throughout governance validation, specification generation, workbook generation, Cypress generation and automation reporting.</p>
+    ${domains}
+    <hr />
+  `;
 }

@@ -5,6 +5,7 @@ export type {
 } from "@cleo-quality-specification/test-specification";
 
 export * from "./constants/DomainPrefixes.js";
+export * from "./config/loadApplicationMap.js";
 
 export * from "./generators/generateFeature.js";
 export * from "./generators/generateSpreadsheet.js";
@@ -19,9 +20,11 @@ export * from "./generators/generateCypressGovernanceReport.js";
 export * from "./generators/generateGovernanceDashboard.js";
 export * from "./generators/generateConfluenceGovernanceDashboard.js";
 export * from "./generators/generateCypressTagSummary.js";
+export * from "./generators/generateCoverageGapAnalysis.js";
 
 export * from "./helpers/findClassification.js";
 export * from "./helpers/buildArtifactPrefix.js";
+export * from "./helpers/normaliseClassification.js";
 
 export * from "./identifiers/buildAssertionId.js";
 
@@ -43,6 +46,8 @@ export * from "./models/CypressGovernanceHistoryEntry.js";
 export * from "./models/CypressGovernanceTrend.js";
 export * from "./models/CypressGovernanceReport.js";
 export * from "./models/CypressTagSummary.js";
+export * from "./models/CoverageGapEntry.js";
+export * from "./models/CoverageGapAnalysis.js";
 
 export * from "./parsers/manualQaTicketParser.js";
 export * from "./parsers/jiraIssueParser.js";

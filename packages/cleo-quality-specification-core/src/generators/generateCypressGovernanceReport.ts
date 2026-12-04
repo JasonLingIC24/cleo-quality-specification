@@ -4,6 +4,7 @@ import type { CypressGovernanceSummary } from "../models/CypressGovernanceSummar
 import type { CypressGovernanceTrend } from "../models/CypressGovernanceTrend.js";
 import type { CypressStandardsValidationResult } from "../models/CypressStandardsValidationResult.js";
 import type { CypressTagSummary } from "../models/CypressTagSummary.js";
+import type { CoverageGapAnalysis } from "../models/CoverageGapAnalysis.js";
 
 export function generateCypressGovernanceReport(
   summary: CypressGovernanceSummary,
@@ -11,6 +12,7 @@ export function generateCypressGovernanceReport(
   validation: CypressStandardsValidationResult,
   distribution: CypressCoverageEntry[],
   tagSummary: CypressTagSummary,
+  coverageGapAnalysis: CoverageGapAnalysis,
 ): CypressGovernanceReport {
   return {
     summary,
@@ -18,5 +20,6 @@ export function generateCypressGovernanceReport(
     validation,
     distribution,
     tagSummary,
+    coverageGapAnalysis,
   };
 }

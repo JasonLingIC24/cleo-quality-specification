@@ -1412,6 +1412,35 @@ and provides stakeholders with a live view of automation health, coverage, class
 
 ---
 
+## Application Map
+
+Display the approved application hierarchy used by governance validation and classification.
+
+```bash
+npm run list-application-map
+```
+
+Example:
+
+```text
+serviceProvider
+ ├─ configuration
+ ├─ contracts-services
+ ├─ locations
+ ├─ organisation
+ ├─ roles
+ ├─ sla
+ └─ users
+
+reports
+ ├─ cases
+ ├─ encounters
+ ├─ patients
+ └─ users
+```
+
+The application map acts as the authoritative source of valid Domain and Subdomain values and is used during specification validation, workbook generation, feature generation, Cypress generation, and governance reporting.
+
 # Next Steps & Suggestions
 
 The following enhancements have been identified as future roadmap items.

@@ -39,6 +39,8 @@ import {
   writeTagClassificationCsv,
   findClassification,
   CypressTagClassification,
+  loadApplicationMap,
+  generateCoverageGapAnalysis,
 } from "@cleo-quality-specification/core";
 import { ConfluenceClient } from "./confluence/ConfluenceClient.js";
 import { ConfluenceConfig } from "./confluence/ConfluenceConfig.js";
@@ -53,6 +55,16 @@ async function generateArtifacts(
   includeWorkbook = false,
 ) {
   const validation = validateSpecification(specification);
+
+  if (!validation.valid) {
+    console.error("");
+
+    console.error("Specification validation failed");
+
+    validation.errors.forEach((error) => console.error(`- ${error}`));
+
+    process.exit(1);
+  }
 
   if (validation.warnings.length > 0) {
     console.log("\nWarnings:");
@@ -301,6 +313,8 @@ program
 
     const tagSummary = generateCypressTagSummary(inventory);
 
+    const coverageGapAnalysis = generateCoverageGapAnalysis(inventory);
+
     writeCypressInventory("output", "cypress-inventory.json", inventory);
     const coverage = generateCypressCoverage(inventory);
 
@@ -371,6 +385,7 @@ program
       result,
       coverage,
       tagSummary,
+      coverageGapAnalysis,
     );
 
     writeCypressGovernanceTrend(
@@ -571,4 +586,128 @@ program.command("list-classifications").action(() => {
 
   console.log(`Total Governed IDs: ${totalGovernedIds}`);
 });
+
+program
+  .command("list-application-map")
+  .option("--coverage", "Show current coverage information")
+  .action((options) => {
+    const applicationMap = loadApplicationMap();
+
+    if (!options.coverage) {
+      console.log("");
+
+      Object.entries(applicationMap)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .forEach(([domain, subdomains]) => {
+          console.log(domain);
+
+          if (subdomains.length === 0) {
+            console.log("  └─ Root domain only");
+          } else {
+            subdomains.sort().forEach((subdomain, index) => {
+              const prefix = index === subdomains.length - 1 ? "  └─" : "  ├─";
+
+              console.log(`${prefix} ${subdomain}`);
+            });
+          }
+
+          console.log("");
+        });
+
+      return;
+    }
+
+    const report = JSON.parse(
+      fs.readFileSync("output/cypress-governance-report.json", "utf8"),
+    );
+
+    const coverageEntries = report.coverageGapAnalysis.entries;
+
+    const analysis = report.coverageGapAnalysis;
+
+    console.log("");
+
+    console.log(`Coverage: ${analysis.coveragePercentage}%`);
+
+    console.log(
+      `Covered Areas: ${analysis.coveredAreas}/${analysis.totalAreas}`,
+    );
+
+    console.log(`Coverage Gaps: ${analysis.uncoveredAreas}`);
+
+    console.log("");
+
+    Object.entries(applicationMap)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .forEach(([domain, subdomains]) => {
+        console.log(domain);
+
+        if (subdomains.length === 0) {
+          const entry = coverageEntries.find(
+            (item: any) => item.domain === domain,
+          );
+
+          console.log(
+            `  └─ Root Domain ${
+              entry?.covered ? `✅ ${entry.testCount}` : "❌ 0"
+            }`,
+          );
+
+          console.log("");
+
+          return;
+        }
+
+        subdomains.sort().forEach((subdomain, index) => {
+          const entry = coverageEntries.find(
+            (item: any) =>
+              item.domain === domain && item.subdomain === subdomain,
+          );
+
+          const prefix = index === subdomains.length - 1 ? "  └─" : "  ├─";
+
+          console.log(
+            `${prefix} ${subdomain} ${
+              entry?.covered ? `✅ ${entry.testCount}` : "❌ 0"
+            }`,
+          );
+        });
+
+        console.log("");
+      });
+  });
+
+program.command("coverage-gap-analysis").action(() => {
+  const report = JSON.parse(
+    fs.readFileSync("output/cypress-governance-report.json", "utf8"),
+  );
+
+  const analysis = report.coverageGapAnalysis;
+
+  console.log("");
+
+  console.log(`Coverage: ${analysis.coveragePercentage}%`);
+
+  console.log(`Covered Areas: ${analysis.coveredAreas}/${analysis.totalAreas}`);
+
+  console.log(`Coverage Gaps: ${analysis.uncoveredAreas}`);
+
+  console.log("");
+
+  if (analysis.uncoveredAreas === 0) {
+    console.log("✅ No coverage gaps detected");
+
+    return;
+  }
+
+  console.log("Coverage Gaps");
+  console.log("-------------");
+
+  analysis.entries
+    .filter((entry: any) => !entry.covered)
+    .forEach((entry: any) => {
+      console.log(`${entry.domain}/${entry.subdomain ?? "Root Domain"}`);
+    });
+});
+
 program.parse();

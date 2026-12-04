@@ -1,0 +1,30 @@
+{
+  "login": [
+    "home",
+    "dashboard"
+  ],
+  "patients": [],
+  "inProgress": [
+    "encounters"
+  ],
+  "cases": [],
+  "outgoingMessages": [
+    "pemReports",
+    "safeguardingReferrals"
+  ],
+  "reports": [
+    "users",
+    "patients",
+    "encounters",
+    "cases"
+  ],
+  "serviceProvider": [
+    "organisation",
+    "configuration",
+    "locations",
+    "contracts-services",
+    "sla",
+    "users",
+    "roles"
+  ]
+}

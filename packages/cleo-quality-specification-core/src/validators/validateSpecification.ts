@@ -1,8 +1,7 @@
 import type { TestSpecification } from "@cleo-quality-specification/test-specification";
-
 import { TEST_SPECIFICATION_VERSION } from "@cleo-quality-specification/test-specification";
-
 import type { ValidationResult } from "../models/ValidationResult.js";
+import { validateApplicationClassification } from "./validateApplicationClassification.js";
 
 const ASSERTION_ID_REGEX = /^MA-[A-Z]+-\d+-\d+$/;
 
@@ -96,6 +95,8 @@ export function validateSpecification(
       assertionIds.add(expectedResult.id);
     }
   }
+
+  errors.push(...validateApplicationClassification(specification));
 
   return {
     valid: errors.length === 0,

@@ -15,6 +15,9 @@
     "validate-cypress": "tsx apps/cleo-quality-specification-cli/src/main.ts validate-cypress",
     "list-tests": "tsx apps/cleo-quality-specification-cli/src/main.ts list-tests",
     "list-classifications": "tsx apps/cleo-quality-specification-cli/src/main.ts list-classifications",
+    "list-application-map": "tsx apps/cleo-quality-specification-cli/src/main.ts list-application-map",
+    "list-application-map-coverage": "tsx apps/cleo-quality-specification-cli/src/main.ts list-application-map --coverage",
+    "coverage-gap-analysis": "tsx apps/cleo-quality-specification-cli/src/main.ts coverage-gap-analysis",
     "publish-confluence": "tsx apps/cleo-quality-specification-cli/src/main.ts publish-confluence",
     "jira": "tsx apps/cleo-quality-specification-cli/src/main.ts jira"
   },
