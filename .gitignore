@@ -5,4 +5,4 @@ dist/
 coverage/
 output/
 !output/.gitkeep
-.env
+.env.local
