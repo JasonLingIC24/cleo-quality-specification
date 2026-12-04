@@ -109,11 +109,11 @@ The Jira generator requires access to Jira Cloud.
 Create a `.env` file in the repository root:
 
 ```env
-JIRA_BASE_URL=https://cleosystems.atlassian.net
+ATLASSIAN_BASE_URL=https://cleosystems.atlassian.net
 
-JIRA_EMAIL=your.name@cleo.net
+ATLASSIAN_EMAIL=your.name@cleo.net
 
-JIRA_API_TOKEN=xxxxxxxxxxxxxxxx
+ATLASSIAN_API_TOKEN=xxxxxxxxxxxxxxxx
 ```
 
 ## Generate a Jira API Token
@@ -676,7 +676,7 @@ Expected:
 Example:
 
 ```text
-JIRA_EMAIL is not configured
+ATLASSIAN_EMAIL is not configured
 ```
 
 or
@@ -688,9 +688,9 @@ or
 Verify:
 
 ```env
-JIRA_BASE_URL
-JIRA_EMAIL
-JIRA_API_TOKEN
+ATLASSIAN_BASE_URL
+ATLASSIAN_EMAIL
+ATLASSIAN_API_TOKEN
 ```
 
 and confirm the API token is valid.

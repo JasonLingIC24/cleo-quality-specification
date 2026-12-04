@@ -1,9 +1,9 @@
 export const ConfluenceConfig = {
-  baseUrl: process.env.CONFLUENCE_BASE_URL ?? "",
+  baseUrl: process.env.ATLASSIAN_BASE_URL ?? "",
 
-  email: process.env.CONFLUENCE_EMAIL ?? "",
+  email: process.env.ATLASSIAN_EMAIL ?? "",
 
-  apiToken: process.env.CONFLUENCE_API_TOKEN ?? "",
+  apiToken: process.env.ATLASSIAN_API_TOKEN ?? "",
 
-  governancePageId: process.env.CONFLUENCE_GOVERNANCE_PAGE_ID ?? "",
+  governancePageId: process.env.ATLASSIAN_CONFLUENCE_GOVERNANCE_PAGE_ID ?? "",
 };

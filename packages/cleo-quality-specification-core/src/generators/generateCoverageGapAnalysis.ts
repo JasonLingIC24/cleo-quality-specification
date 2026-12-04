@@ -11,10 +11,6 @@ export function generateCoverageGapAnalysis(
 
   const entries: CoverageGapEntry[] = [];
 
-  console.log([...new Set(inventory.map((x) => x.domain))]);
-
-  console.log([...new Set(inventory.map((x) => `${x.domain}/${x.subdomain}`))]);
-
   Object.entries(applicationMap)
     .sort(([a], [b]) => a.localeCompare(b))
     .forEach(([domain, subdomains]) => {

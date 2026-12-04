@@ -175,20 +175,20 @@ program
   .command("jira")
   .argument("<issueKey>")
   .action(async (issueKey) => {
-    const baseUrl = process.env.JIRA_BASE_URL;
-    const email = process.env.JIRA_EMAIL;
-    const apiToken = process.env.JIRA_API_TOKEN;
+    const baseUrl = process.env.ATLASSIAN_BASE_URL;
+    const email = process.env.ATLASSIAN_EMAIL;
+    const apiToken = process.env.ATLASSIAN_API_TOKEN;
 
     if (!baseUrl) {
-      throw new Error("JIRA_BASE_URL is not configured");
+      throw new Error("ATLASSIAN_BASE_URL is not configured");
     }
 
     if (!email) {
-      throw new Error("JIRA_EMAIL is not configured");
+      throw new Error("ATLASSIAN_EMAIL is not configured");
     }
 
     if (!apiToken) {
-      throw new Error("JIRA_API_TOKEN is not configured");
+      throw new Error("ATLASSIAN_API_TOKEN is not configured");
     }
 
     const client = new JiraClient({
